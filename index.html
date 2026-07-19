@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>مقياس قوة كلمات المرور — Password Strength Analyzer</title>
+<meta name="description" content="أداة دقيقة لتحليل قوة كلمات المرور باستخدام الإنتروبيا، تقدير وقت الكسر، كشف الأنماط، وأكثر من 7 مقاييس احترافية." />
+<style>
+  :root {
+    --bg-0: #0a0e1a;
+    --bg-1: #0f1424;
+    --bg-2: #161c30;
+    --bg-3: #1d2540;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text-0: #f1f5ff;
+    --text-1: #c5cee0;
+    --text-2: #8089a3;
+    --text-3: #545d75;
+    --accent: #6c8cff;
+    --accent-2: #9d6cff;
+    --accent-3: #ff6cb5;
+    --green: #22c55e;
+    --lime: #84cc16;
+    --yellow: #eab308;
+    --orange: #f97316;
+    --red: #ef4444;
+    --shadow-1: 0 10px 30px rgba(0, 0, 0, 0.35);
+    --shadow-2: 0 20px 60px rgba(0, 0, 0, 0.5);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Tajawal", "Cairo", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text-0);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(108, 140, 255, 0.15), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(157, 108, 255, 0.12), transparent 60%),
+      radial-gradient(1000px 600px at 50% 120%, rgba(255, 108, 181, 0.08), transparent 60%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  
+  /* --- إعدادات شاشة التحميل --- */
+  #loadingOverlay {
+    position: fixed;
+    inset: 0;
+    background: var(--bg-0);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.6s ease;
+    padding: 20px;
+    text-align: center;
+  }
+  .loading-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 30px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--border-strong);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-bottom: 15px;
+  }
+  .loading-sub {
+    font-size: 15px;
+    color: var(--text-2);
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  /* ---------------------------- */
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 28px 22px 80px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    box-shadow: 0 8px 24px rgba(108, 140, 255, 0.35); position: relative;
+  }
+  .brand-mark::after {
+    content: ""; position: absolute; inset: 0; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent 50%);
+    pointer-events: none;
+  }
+  .brand-mark svg { width: 22px; height: 22px; color: white; }
+  .brand h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
+  .brand .sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+  .lang-toggle {
+    background: var(--bg-2); color: var(--text-1); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500;
+    transition: all 0.2s;
+  }
+  .lang-toggle:hover { background: var(--bg-3); border-color: var(--border-strong); }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: linear-gradient(180deg, rgba(22, 28, 48, 0.85), rgba(15, 20, 36, 0.85));
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
+    backdrop-filter: blur(10px); box-shadow: var(--shadow-1);
+  }
+  .card h2 { margin: 0 0 14px; font-size: 15px; color: var(--text-1); font-weight: 600; letter-spacing: -0.005em; display: flex; align-items: center; gap: 8px; }
+  .card h2 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .input-wrap { position: relative; }
+  .pwd-input {
+    width: 100%; background: var(--bg-0); color: var(--text-0);
+    border: 1.5px solid var(--border-strong); border-radius: 12px;
+    padding: 18px 110px 18px 18px; font-size: 17px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: 0.02em; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .pwd-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.18); }
+  .pwd-input::placeholder { color: var(--text-3); }
+  .pwd-actions { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 4px; }
+  .icon-btn {
+    background: transparent; color: var(--text-2); border: 1px solid transparent;
+    width: 38px; height: 38px; border-radius: 9px; cursor: pointer;
+    display: grid; place-items: center; transition: all 0.15s;
+  }
+  .icon-btn:hover { color: var(--text-0); background: var(--bg-3); }
+  .icon-btn svg { width: 18px; height: 18px; }
+  .strength-row { margin-top: 18px; display: flex; align-items: center; gap: 14px; }
+  .bar { flex: 1; height: 10px; background: var(--bg-0); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s; background: var(--red); }
+  .score-circle {
+    width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 18px; font-weight: 700; background: var(--bg-0);
+    border: 2px solid var(--border-strong); color: var(--text-1);
+    transition: all 0.3s; flex-shrink: 0;
+  }
+  .strength-label { font-size: 13px; color: var(--text-2); margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .strength-label .verdict { font-size: 14px; font-weight: 600; }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  .metric { background: var(--bg-0); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .metric .label { font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .metric .value { font-size: 18px; font-weight: 600; color: var(--text-0); font-variant-numeric: tabular-nums; }
+  .metric .sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .comp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .chip { background: var(--bg-0); border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 11px; color: var(--text-2); transition: all 0.25s; }
+  .chip.active { background: linear-gradient(180deg, rgba(108, 140, 255, 0.12), rgba(108, 140, 255, 0.04)); border-color: rgba(108, 140, 255, 0.4); color: var(--text-0); }
+  .chip .glyph { font-size: 16px; margin-bottom: 4px; opacity: 0.9; }
+  .crack-table { margin-top: 12px; display: grid; gap: 6px; }
+  .crack-row { display: grid; grid-template-columns: 1fr auto; align-items: center; background: var(--bg-0); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .crack-row .scenario { color: var(--text-1); }
+  .crack-row .scenario small { display: block; color: var(--text-3); font-size: 11px; margin-top: 2px; }
+  .crack-row .time { font-family: "SF Mono", Menlo, monospace; font-weight: 600; color: var(--text-0); font-variant-numeric: tabular-nums; }
+  .crack-row.weak .time { color: var(--red); }
+  .crack-row.med .time { color: var(--orange); }
+  .crack-row.strong .time { color: var(--green); }
+  .checklist { display: grid; gap: 6px; margin-top: 10px; }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); padding: 8px 12px; border-radius: 8px; background: var(--bg-0); border: 1px solid var(--border); transition: all 0.2s; }
+  .check .ic { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: rgba(255, 255, 255, 0.04); color: var(--text-3); }
+  .check.done { color: var(--text-0); border-color: rgba(34, 197, 94, 0.3); }
+  .check.done .ic { background: var(--green); color: white; }
+  .check.fail { color: var(--text-1); }
+  .check.fail .ic { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+  .suggestions { margin-top: 12px; padding: 14px 16px; background: linear-gradient(180deg, rgba(108, 140, 255, 0.08), rgba(157, 108, 255, 0.05)); border: 1px solid rgba(108, 140, 255, 0.2); border-radius: 10px; font-size: 13px; color: var(--text-1); line-height: 1.6; }
+  .suggestions strong { color: var(--text-0); }
+  .suggestions ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .suggestions li { margin: 3px 0; }
+  .gen-row { margin-top: 18px; display: flex; align-items: center; gap: 8px; background: var(--bg-0); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .gen-row .gen-pwd { flex: 1; font-family: "SF Mono", Menlo, monospace; font-size: 14px; color: var(--text-0); letter-spacing: 0.02em; word-break: break-all; min-height: 1.4em; }
+  .gen-row .gen-pwd.empty { color: var(--text-3); font-family: inherit; font-style: italic; font-size: 12px; }
+  .gen-btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform 0.1s, box-shadow 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .gen-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(108, 140, 255, 0.4); }
+  .gen-btn:active { transform: translateY(0); }
+  .gen-btn svg { width: 14px; height: 14px; }
+  .gen-meta { display: flex; gap: 14px; font-size: 11px; color: var(--text-2); margin-top: 8px; }
+  .gen-options { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
+  .gen-options label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .gen-options input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
+  .gen-options input[type=number] { background: var(--bg-0); color: var(--text-0); border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 6px; width: 56px; font-size: 12px; outline: none; }
+  .gen-copy-btn { background: transparent; color: var(--text-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; cursor: pointer; display: grid; place-items: center; transition: all 0.15s; }
+  .gen-copy-btn:hover { color: var(--text-0); border-color: var(--border-strong); background: var(--bg-3); }
+  .gen-copy-btn svg { width: 16px; height: 16px; }
+  .gen-copy-btn.copied { color: var(--green); border-color: var(--green); }
+  .patterns { display: grid; gap: 6px; margin-top: 10px; }
+  .pattern-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(249, 115, 22, 0.1); color: var(--orange); border: 1px solid rgba(249, 115, 22, 0.3); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+  .pattern-tag.crit { background: rgba(239, 68, 68, 0.1); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+  .pattern-tag .x { font-size: 14px; }
+  .note { margin-top: 22px; text-align: center; font-size: 12px; color: var(--text-3); line-height: 1.6; }
+  .empty { text-align: center; color: var(--text-3); padding: 20px 10px; font-size: 13px; }
+  body.ltr-mode { direction: ltr; }
+  @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
+  .pulse { animation: pulse 0.3s ease; }
+</style>
+</head>
+<body>
+
+  <!-- شاشة التحميل -->
+  <div id="loadingOverlay">
+    <div class="loading-title">مرحباً بك في مشروع دورة الأمن السيبراني</div>
+    <div class="spinner"></div>
+    <div class="loading-sub">جاري التحميل...</div>
+  </div>
+
+  <div class="container">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <div>
+          <h1 data-i18n="title">مقياس قوة كلمات المرور</h1>
+          <div class="sub" data-i18n="subtitle">تحليل دقيق بـ 7 مقاييس احترافية</div>
+        </div>
+      </div>
+      <button class="lang-toggle" id="langBtn">EN</button>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT: Input + Score -->
+      <div class="card">
+        <h2><span class="dot"></span><span data-i18n="yourPwd">كلمة مرورك</span></h2>
+        <div class="input-wrap">
+          <input type="password" id="pwd" class="pwd-input" placeholder="اكتب كلمة المرور هنا…" autocomplete="off" spellcheck="false" />
+          <div class="pwd-actions">
+            <button class="icon-btn" id="togglePwd" title="إظهار/إخفاء" aria-label="toggle password">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+            <button class="icon-btn" id="clearPwd" title="مسح" aria-label="clear">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="strength-row">
+          <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+          <div class="score-circle" id="scoreCircle">0</div>
+        </div>
+        <div class="strength-label">
+          <span data-i18n="strengthLabel">القوة</span>
+          <span class="verdict" id="verdict" data-i18n="empty">—</span>
+        </div>
+
+        <h2 style="margin-top:22px"><span class="dot" style="background:var(--accent-2)"></span><span data-i18n="composition">التركيبة</span></h2>
+        <div class="comp" id="comp">
+          <div class="chip" data-set="lower"><div class="glyph">abc</div><div data-i18n="lower">حروف صغيرة</div><div data-count>0</div></div>
+          <div class="chip" data-set="upper"><div class="glyph">ABC</div><div data-i18n="upper">حروف كبيرة</div><div data-count>0</div></div>
+          <div class="chip" data-set="digit"><div class="glyph">123</div><div data-i18n="digit">أرقام</div><div data-count>0</div></div>
+          <div class="chip" data-set="symbol"><div class="glyph">@#!</div><div data-i18n="symbol">رموز</div><div data-count>0</div></div>
+        </div>
+
+        <div id="patternsWrap" style="display:none">
+          <h2 style="margin-top:22px"><span class="dot" style="background:var(--orange)"></span><span data-i18n="patternsFound">أنماط مكتشفة</span></h2>
+          <div class="patterns" id="patterns"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Detailed metrics -->
+      <div class="card">
+        <h2><span class="dot" style="background:var(--accent-3)"></span><span data-i18n="metrics">المقاييس</span></h2>
+
+        <div class="metrics">
+          <div class="metric"><div class="label" data-i18n="entropyLabel">الإنتروبيا</div><div class="value"><span id="entropyVal">0</span> <span style="font-size:12px;color:var(--text-2)">bits</span></div><div class="sub" id="entropyQuality">—</div></div>
+          <div class="metric"><div class="label" data-i18n="lengthLabel">الطول</div><div class="value"><span id="lengthVal">0</span> <span style="font-size:12px;color:var(--text-2)" data-i18n="chars">حرف</span></div><div class="sub" id="lengthQuality">—</div></div>
+          <div class="metric"><div class="label" data-i18n="uniquenessLabel">التفرّد</div><div class="value"><span id="uniqueVal">0</span><span style="font-size:12px;color:var(--text-2)">/<span id="uniqueTotal">0</span></span></div><div class="sub" data-i18n="uniqueDesc">أحرف فريدة</div></div>
+          <div class="metric"><div class="label" data-i18n="poolLabel">حجم المجمعة</div><div class="value"><span id="poolVal">0</span></div><div class="sub" data-i18n="poolDesc">رمز ممكن لكل موضع</div></div>
+        </div>
+
+        <h2 style="margin-top:22px"><span class="dot" style="background:var(--green)"></span><span data-i18n="crackTime">وقت الكسر المُقدّر</span></h2>
+        <div class="crack-table" id="crackTable"><div class="empty" data-i18n="emptyCrack">أدخل كلمة مرور لعرض التقديرات</div></div>
+
+        <h2 style="margin-top:22px"><span class="dot" style="background:var(--yellow)"></span><span data-i18n="checklist">قائمة التحقق</span></h2>
+        <div class="checklist" id="checklist"><div class="empty" data-i18n="emptyCheck">—</div></div>
+
+        <div class="suggestions" id="suggestions" style="display:none"></div>
+
+        <h2 style="margin-top:22px"><span class="dot" style="background:var(--accent)"></span><span data-i18n="generator">مولّد كلمة مرور قوية</span></h2>
+        <div class="gen-row">
+          <div class="gen-pwd empty" id="genPwd" data-i18n="genPlaceholder">انقر "توليد" للحصول على كلمة مرور قوية</div>
+          <button class="gen-copy-btn" id="genCopy" title="نسخ" aria-label="copy" style="display:none">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+        <div class="gen-meta" id="genMeta" style="display:none">
+          <span id="genBits">—</span>
+          <span id="genScore">—</span>
+        </div>
+        <div class="gen-options">
+          <label><span data-i18n="genLen">الطول</span> <input type="number" id="genLen" min="8" max="64" value="20" /></label>
+          <label><input type="checkbox" id="optLower" checked /> <span data-i18n="lower">حروف صغيرة</span></label>
+          <label><input type="checkbox" id="optUpper" checked /> <span data-i18n="upper">حروف كبيرة</span></label>
+          <label><input type="checkbox" id="optDigit" checked /> <span data-i18n="digit">أرقام</span></label>
+          <label><input type="checkbox" id="optSymbol" checked /> <span data-i18n="symbol">رموز</span></label>
+          <button class="gen-btn" id="genBtn" style="margin-inline-start:auto">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.6-7.2"/><path d="M21 3v6h-6"/></svg>
+            <span data-i18n="genBtn">توليد</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="note" data-i18n="note">كل التحليل يتم محلياً في متصفحك — لا يتم إرسال كلمة المرور لأي خادم. التقديرات مبنية على الإنتروبيا المعلوماتية ومعايير NIST SP 800-63B.</p>
+  </div>
+  <script>
+/* ============================================================
+   إخفاء شاشة التحميل بعد الدخول
+   ============================================================ */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const overlay = document.getElementById('loadingOverlay');
+    if (overlay) {
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.remove(), 600);
+    }
+  }, 2500); // الشاشة تستمر لثانيتين ونصف
+});
+
+/* ============================================================
+   PASSWORD STRENGTH ANALYZER — Multi-metric, accurate
+   ============================================================ */
+
+const I18N = {
+  ar: {
+    title: "مقياس قوة كلمات المرور", subtitle: "تحليل دقيق بـ 7 مقاييس احترافية",
+    yourPwd: "كلمة مرورك", placeholder: "اكتب كلمة المرور هنا…", strengthLabel: "القوة",
+    composition: "التركيبة", lower: "حروف صغيرة", upper: "حروف كبيرة", digit: "أرقام", symbol: "رموز",
+    patternsFound: "أنماط مكتشفة", metrics: "المقاييس", entropyLabel: "الإنتروبيا", lengthLabel: "الطول",
+    chars: "حرف", uniquenessLabel: "التفرّد", uniqueDesc: "أحرف فريدة", poolLabel: "حجم المجمعة",
+    poolDesc: "رمز ممكن لكل موضع", crackTime: "وقت الكسر المُقدّر", checklist: "قائمة التحقق",
+    note: "كل التحليل يتم محلياً في متصفحك — لا يتم إرسال كلمة المرور لأي خادم. التقديرات مبنية على الإنتروبيا المعلوماتية ومعايير NIST SP 800-63B.",
+    empty: "—", emptyCrack: "أدخل كلمة مرور لعرض التقديرات", emptyCheck: "—",
+    verdicts: ["ضعيفة جداً", "ضعيفة", "متوسطة", "قوية", "قوية جداً", "ممتازة"],
+    enQualities: ["منخفضة", "مقبولة", "جيدة", "ممتازة"],
+    crack: {
+      onlineThrottled: { name: "هجوم أونلاين محدود", desc: "100 محاولة/ساعة (مع throttle)" },
+      onlineFast:      { name: "هجوم أونلاين سريع",  desc: "10⁴ محاولة/ثانية" },
+      offlineSlow:     { name: "تجزئة بطيئة (bcrypt)", desc: "10⁴ محاولة/ثانية" },
+      offlineFast:     { name: "تجزئة سريعة (MD5/SHA1)", desc: "10¹¹ محاولة/ثانية" },
+      offlineMassive:  { name: "هجوم ضخم/GPUs",     desc: "10¹² محاولة/ثانية" },
+    },
+    suggestionsTitle: "💡 توصيات لتحسين كلمة مرورك",
+    patternSeq: "تسلسل أحرف", patternRep: "تكرار", patternKbd: "لوحة المفاتيح",
+    patternDate: "تاريخ محتمل", patternWord: "كلمة شائعة", patternShort: "قصيرة جداً",
+    patternFewUniq: "أحرف متكررة بكثرة", patternCom: "كلمة مرور شائعة",
+    generator: "مولّد كلمة مرور قوية", genPlaceholder: "انقر \"توليد\" للحصول على كلمة مرور قوية",
+    genBtn: "توليد", genLen: "الطول", genCopied: "✓ تم النسخ", genBitsPrefix: "إنتروبيا", genScorePrefix: "القوة",
+    checks: [
+      { id: "len12", label: "12 حرف على الأقل" }, { id: "len16", label: "16 حرف على الأقل" },
+      { id: "lower", label: "تحتوي حروفاً صغيرة" }, { id: "upper", label: "تحتوي حروفاً كبيرة" },
+      { id: "digit", label: "تحتوي أرقاماً" }, { id: "symbol", label: "تحتوي رموزاً خاصة" },
+      { id: "uniq",  label: "تفرّد عالٍ (لا تكرار كثير)" },
+      { id: "noSeq", label: "بدون تسلسلات واضحة" },
+      { id: "noCom", label: "ليست في قائمة الكلمات الشائعة" },
+    ],
+  },
+  en: {
+    title: "Password Strength Analyzer", subtitle: "Accurate analysis with 7+ professional metrics",
+    yourPwd: "Your password", placeholder: "Type a password here…", strengthLabel: "Strength",
+    composition: "Composition", lower: "lowercase", upper: "uppercase", digit: "digits", symbol: "symbols",
+    patternsFound: "Patterns detected", metrics: "Metrics", entropyLabel: "Entropy", lengthLabel: "Length",
+    chars: "chars", uniquenessLabel: "Uniqueness", uniqueDesc: "unique chars", poolLabel: "Char pool",
+    poolDesc: "possible symbols per slot", crackTime: "Estimated crack time", checklist: "Checklist",
+    note: "All analysis runs locally in your browser — nothing is sent anywhere. Estimates follow information-theoretic entropy and NIST SP 800-63B guidance.",
+    empty: "—", emptyCrack: "Enter a password to see estimates", emptyCheck: "—",
+    verdicts: ["Very weak", "Weak", "Reasonable", "Strong", "Very strong", "Excellent"],
+    enQualities: ["Low", "OK", "Good", "Excellent"],
+    crack: {
+      onlineThrottled: { name: "Online attack, throttled", desc: "100 guesses/hour" },
+      onlineFast:      { name: "Online attack, no throttle",  desc: "10⁴ guesses/sec" },
+      offlineSlow:     { name: "Offline slow hash (bcrypt)", desc: "10⁴ guesses/sec" },
+      offlineFast:     { name: "Offline fast hash (MD5/SHA1)", desc: "10¹¹ guesses/sec" },
+      offlineMassive:  { name: "Massive array / GPUs",     desc: "10¹² guesses/sec" },
+    },
+    suggestionsTitle: "💡 Suggestions to strengthen your password",
+    patternSeq: "Sequential chars", patternRep: "Repetition", patternKbd: "Keyboard pattern",
+    patternDate: "Possible date", patternWord: "Common word", patternShort: "Too short",
+    patternFewUniq: "High repetition", patternCom: "Common password",
+    generator: "Strong password generator", genPlaceholder: "Click \"Generate\" for a strong password",
+    genBtn: "Generate", genLen: "Length", genCopied: "✓ Copied", genBitsPrefix: "Entropy", genScorePrefix: "Strength",
+    checks: [
+      { id: "len12", label: "At least 12 characters" }, { id: "len16", label: "At least 16 characters" },
+      { id: "lower", label: "Contains lowercase" }, { id: "upper", label: "Contains uppercase" },
+      { id: "digit", label: "Contains digits" }, { id: "symbol", label: "Contains symbols" },
+      { id: "uniq",  label: "High uniqueness (low repetition)" },
+      { id: "noSeq", label: "No obvious sequences" },
+      { id: "noCom", label: "Not in common-passwords list" },
+    ],
+  }
+};
+
+let LANG = "ar";
+
+/* ---------- Common-password list (top 250 most-used) ---------- */
+const COMMON = new Set([
+  "123456","123456789","password","12345","12345678","111111","123123","1234567","qwerty","000000",
+  "1234","iloveyou","1q2w3e4r","admin","letmein","welcome","monkey","login","abc123","starwars",
+  "1234567890","passw0rd","p@ssw0rd","p@ssword","qwerty123","qwertyuiop","0000000000","master","hello",
+  "freedom","whatever","qazwsx","trustno1","jordan23","harley","password1","password123","bailey","shadow",
+  "passwd","aaaaaa","princess","dragon","sunshine","football","baseball","superman","michael","ashley",
+  "jessica","daniel","jennifer","hunter","joshua","michelle","charlie","andrew","thomas","soccer",
+  "killer","george","pepper","jennifer1","tigger","robert","access","flower","654321","matthew",
+  "amanda","summer","loveme","prince","guitar","jordan","cookie","naruto","summer1","11111111",
+  "password12","password1234","password12345","abcd1234","qwer1234","zxcvbnm","asdfgh","zxcvbn",
+  "qwerty1","1111111111","000000000","123321","6543210","abcdef","abcdefg","1qaz2wsx","admin123",
+  "root","toor","test","test123","guest","default","change","changeme","welcome1","letmein1",
+  "computer","internet","samsung","apple","google","facebook","twitter","instagram","yahoo",
+  "asdf1234","q1w2e3r4","1q2w3e","1q2w3e4r5t","zaq12wsx","!@#$%^&*","qwertyu","poiuyt","lkjhgf",
+  "mnbvcxz","pass","pass1","pass123","word","wordpass","temp","temp123","temp1234",
+  "12341234","123412341234","qweqwe","qweasd","qweasdzxc","asdasd","asdfasdf",
+  "iloveyou1","loveyou","iloveu","loveyou1","babygirl","babyboy","cutie","angel",
+  "iloveyou123","mynoob","monkey1","football1","baseball1","superman1","batman","spiderman",
+  "pokemon","pokemon1","minecraft","minecraft1","roblox","roblox1","fortnite",
+  "soccer1","jordan1","michael1","ashley1","hunter1","ranger","buster","tiger",
+  "rangers","arsenal","chelsea","liverpool","manchester","united","liverpool1","chelsea1",
+  "mama","mama1","papa","papa1","baba","baba1","sasa","mimi","momo","nana","dada",
+  "qwerty12","qweqwe1","asd123","qaz123","wsx123","1a2b3c","1a2b3c4d","zaq1xsw2",
+  "654321a","123456a","123456abc","abcdefgh","abcdefghi","abcdefghij",
+  "welcome123","welcome1","welcome2","welcomeback","backagain","newpass","newpassword",
+  "oldpass","oldpassword","temppassword","newuser","admin1","admin12","admin1234","admin12345",
+  "user","user1","user123","user1234","user12345","guest1","guest123","root1","root123",
+  "linux","ubuntu","windows","windows10","windows11","windows1","office","office1",
+  "company","work","home","home1","home123","mypassword","mypassword1","mypassword123",
+  "internet1","computer1","phone1","mobile1","samsung1","iphone","iphone1","android1",
+  "1qazxsw2","2wsx3edc","3edc4rfv","4rfv5tgb","5tgb6yhn","6yhn7ujm","7ujm8ik,","8ik,9ol.",
+  "passw0rd1","passw0rd123","p@ss","p@ss1","p@ss123","p@ssw0rd!","p@$$w0rd",
+  "secret","secret1","secret123","private","private1","ninja","ninja1","samurai",
+  "hello1","hello123","world","world1","world123","earth","earth1","fire","fire1",
+  "water","water1","air","air1","sky","sky1","sun","sun1","moon","moon1",
+  "love","love1","love123","sex","sex1","sex123","god","god1","god123","jesus",
+  "allah","allah1","allah123","mohammed","mohammed1","muhammad","muhammad1",
+  "1111","2222","3333","4444","5555","6666","7777","8888","9999","0000",
+  "11111","22222","33333","44444","55555","66666","77777","88888","99999","00000",
+  "1000","2000","3000","4000","5000","6000","7000","8000","9000",
+  "qwer","asdf","zxcv","poiu","mnbv","lkjh","fgfd","fdsafdsa","aaaa","bbbb",
+]);
+
+/* ---------- Sequences ---------- */
+const SEQ_ALPHA = ["abcdefghijklmnopqrstuvwxyz","zyxwvutsrqponmlkjihgfedcba","01234567890","0987654321"];
+const KBD = ["qwertyuiop","asdfghjkl","zxcvbnm","1234567890","!@#$%^&*()","qwertyuio","asdfghjk","zxcvbnm,","1qaz2wsx3edc4rfv5tgb6yhn7ujm8ik,9ol.0p;/"];
+
+/* ---------- Char class detection ---------- */
+function classesOf(pwd) {
+  const c = { lower:0, upper:0, digit:0, symbol:0, other:0 };
+  for (const ch of pwd) {
+    if (ch >= 'a' && ch <= 'z') c.lower++;
+    else if (ch >= 'A' && ch <= 'Z') c.upper++;
+    else if (ch >= '0' && ch <= '9') c.digit++;
+    else if (/[ -/:-@\[-`{-~]/.test(ch)) c.symbol++;
+    else c.other++;
+  }
+  return c;
+}
+function poolSizeOf(c) {
+  let pool = 0;
+  if (c.lower) pool += 26;
+  if (c.upper) pool += 26;
+  if (c.digit) pool += 10;
+  if (c.symbol) pool += 32;
+  if (c.other) pool += 100;
+  return pool;
+}
+
+/* ---------- Pattern detection ---------- */
+function detectPatterns(pwd) {
+  const patterns = [];
+  const low = pwd.toLowerCase();
+  const len = pwd.length;
+  if (COMMON.has(low)) patterns.push({ key: "patternCom", crit: true });
+  if (len > 0 && len < 6) patterns.push({ key: "patternShort", crit: true });
+  for (const seq of SEQ_ALPHA) {
+    for (let i = 0; i <= seq.length - 3; i++) {
+      const slice = seq.substring(i, i + 3);
+      if (low.includes(slice)) { patterns.push({ key: "patternSeq" }); break; }
+    }
+    if (patterns.some(p => p.key === "patternSeq")) break;
+  }
+  for (const row of KBD) {
+    for (let i = 0; i <= row.length - 4; i++) {
+      const slice = row.substring(i, i + 4);
+      if (low.includes(slice)) { patterns.push({ key: "patternKbd" }); break; }
+    }
+    if (patterns.some(p => p.key === "patternKbd")) break;
+  }
+  if (/(.)\1{2,}/.test(pwd)) patterns.push({ key: "patternRep" });
+  const uniq = new Set(pwd).size;
+  if (len >= 6 && uniq <= Math.max(2, Math.floor(len * 0.4))) patterns.push({ key: "patternFewUniq" });
+  if (/\b(19[4-9]\d|20[0-4]\d)\b/.test(pwd)) patterns.push({ key: "patternDate" });
+  return patterns;
+}
+
+/* ---------- Math & Formatting ---------- */
+function calcEntropy(len, pool) { return len === 0 ? 0 : len * Math.log2(pool); }
+function formatTime(seconds) {
+  if (seconds < 1) return "< 1s";
+  const m = 60, h = m*60, d = h*24, y = d*365, c = y*100;
+  if (seconds < m) return `${Math.round(seconds)}s`;
+  if (seconds < h) return `${Math.round(seconds/m)}m`;
+  if (seconds < d) return `${Math.round(seconds/h)}h`;
+  if (seconds < y) return `${Math.round(seconds/d)}d`;
+  if (seconds < c) return `${Math.round(seconds/y)}y`;
+  return "> 100y";
+}
+
+/* ---------- Main logic ---------- */
+function analyze() {
+  const pwd = document.getElementById("pwd").value;
+  const len = pwd.length;
+  const c = classesOf(pwd);
+  const pool = poolSizeOf(c);
+  const entropy = calcEntropy(len, pool);
+  const patterns = detectPatterns(pwd);
+  const uniqCount = new Set(pwd).size;
+
+  // Update UI Stats
+  document.querySelector('[data-set="lower"]').className = "chip" + (c.lower ? " active" : "");
+  document.querySelector('[data-set="lower"] [data-count]').textContent = c.lower;
+  document.querySelector('[data-set="upper"]').className = "chip" + (c.upper ? " active" : "");
+  document.querySelector('[data-set="upper"] [data-count]').textContent = c.upper;
+  document.querySelector('[data-set="digit"]').className = "chip" + (c.digit ? " active" : "");
+  document.querySelector('[data-set="digit"] [data-count]').textContent = c.digit;
+  document.querySelector('[data-set="symbol"]').className = "chip" + (c.symbol ? " active" : "");
+  document.querySelector('[data-set="symbol"] [data-count]').textContent = c.symbol;
+
+  document.getElementById("entropyVal").textContent = Math.round(entropy);
+  document.getElementById("lengthVal").textContent = len;
+  document.getElementById("uniqueVal").textContent = uniqCount;
+  document.getElementById("uniqueTotal").textContent = len;
+  document.getElementById("poolVal").textContent = pool;
+
+  // Entropy quality string
+  let eq = 0;
+  if (entropy > 40) eq = 1;
+  if (entropy > 60) eq = 2;
+  if (entropy > 80) eq = 3;
+  document.getElementById("entropyQuality").textContent = len ? I18N[LANG].enQualities[eq] : "—";
+  document.getElementById("lengthQuality").textContent = len ? (len >= 12 ? (len >= 16 ? I18N[LANG].enQualities[3] : I18N[LANG].enQualities[2]) : I18N[LANG].enQualities[0]) : "—";
+
+  // Check patterns
+  const pwEl = document.getElementById("patternsWrap");
+  const pEl = document.getElementById("patterns");
+  if (patterns.length > 0) {
+    pwEl.style.display = "block";
+    pEl.innerHTML = patterns.map(p => `<div class="pattern-tag ${p.crit ? 'crit' : ''}"><span class="x">✕</span> ${I18N[LANG][p.key]}</div>`).join("");
+  } else {
+    pwEl.style.display = "none";
+  }
+
+  // Calculate score (0-5)
+  let score = 0;
+  if (len > 0) {
+    if (entropy > 25) score = 1;
+    if (entropy > 40) score = 2;
+    if (entropy > 60 && !patterns.some(p => p.crit)) score = 3;
+    if (entropy > 80 && patterns.length === 0) score = 4;
+    if (entropy > 100 && len >= 16 && patterns.length === 0) score = 5;
+    if (patterns.some(p => p.crit)) score = Math.min(score, 1);
+  }
+
+  // UI Bar/Verdict update
+  const fills = ["#ef4444", "#f97316", "#eab308", "#84cc16", "#22c55e", "#10b981"];
+  const bar = document.getElementById("barFill");
+  bar.style.width = len ? `${Math.max(5, (score/5)*100)}%` : "0%";
+  bar.style.background = fills[score];
+  
+  const sc = document.getElementById("scoreCircle");
+  sc.textContent = score;
+  sc.style.borderColor = len ? fills[score] : "var(--border-strong)";
+  sc.style.color = len ? fills[score] : "var(--text-1)";
+  
+  const v = document.getElementById("verdict");
+  v.textContent = len ? I18N[LANG].verdicts[score] : I18N[LANG].empty;
+  v.style.color = len ? fills[score] : "inherit";
+
+  // Crack times
+  const ct = document.getElementById("crackTable");
+  if (len === 0) {
+    ct.innerHTML = `<div class="empty">${I18N[LANG].emptyCrack}</div>`;
+  } else {
+    const guesses = Math.pow(2, entropy);
+    const scenarios = [
+      { k: "onlineThrottled", r: 100/3600 },
+      { k: "onlineFast", r: 1e4 },
+      { k: "offlineSlow", r: 1e4 },
+      { k: "offlineFast", r: 1e11 },
+      { k: "offlineMassive", r: 1e12 }
+    ];
+    ct.innerHTML = scenarios.map(s => {
+      const sec = guesses / s.r;
+      let cl = "strong";
+      if (sec < 3600) cl = "weak";
+      else if (sec < 86400*30) cl = "med";
+      return `<div class="crack-row ${cl}">
+        <div class="scenario">${I18N[LANG].crack[s.k].name} <small>${I18N[LANG].crack[s.k].desc}</small></div>
+        <div class="time">${formatTime(sec)}</div>
+      </div>`;
+    }).join("");
+  }
+
+  // Checklist
+  const cl = document.getElementById("checklist");
+  if (len === 0) {
+    cl.innerHTML = `<div class="empty">${I18N[LANG].emptyCheck}</div>`;
+  } else {
+    const s = {
+      len12: len >= 12, len16: len >= 16,
+      lower: c.lower > 0, upper: c.upper > 0, digit: c.digit > 0, symbol: c.symbol > 0,
+      uniq: uniqCount >= len * 0.6,
+      noSeq: !patterns.some(p => p.key === "patternSeq" || p.key === "patternKbd"),
+      noCom: !COMMON.has(pwd.toLowerCase())
+    };
+    cl.innerHTML = I18N[LANG].checks.map(cObj => {
+      const isOk = s[cObj.id];
+      const icon = isOk ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:12px"><polyline points="20 6 9 17 4 12"></polyline></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:12px"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+      return `<div class="check ${isOk ? 'done' : 'fail'}"><div class="ic">${icon}</div>${cObj.label}</div>`;
+    }).join("");
+  }
+}
+
+document.getElementById("pwd").addEventListener("input", analyze);
+
+document.getElementById("togglePwd").addEventListener("click", () => {
+  const p = document.getElementById("pwd");
+  p.type = p.type === "password" ? "text" : "password";
+  document.getElementById("eyeIcon").innerHTML = p.type === "password" 
+    ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+    : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+});
+
+document.getElementById("clearPwd").addEventListener("click", () => {
+  document.getElementById("pwd").value = "";
+  document.getElementById("pwd").focus();
+  analyze();
+});
+
+document.getElementById("langBtn").addEventListener("click", () => {
+  LANG = LANG === "ar" ? "en" : "ar";
+  document.getElementById("langBtn").textContent = LANG === "ar" ? "EN" : "AR";
+  document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  document.body.className = LANG === "en" ? "ltr-mode" : "";
+  
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if(I18N[LANG][k]) el.textContent = I18N[LANG][k];
+  });
+  
+  const pEl = document.getElementById("pwd");
+  pEl.placeholder = I18N[LANG].placeholder;
+  
+  analyze(); // re-render localized strings
+});
+
+/* ---------- Generator ---------- */
+document.getElementById("genBtn").addEventListener("click", () => {
+  const len = parseInt(document.getElementById("genLen").value) || 20;
+  const l = document.getElementById("optLower").checked;
+  const u = document.getElementById("optUpper").checked;
+  const d = document.getElementById("optDigit").checked;
+  const s = document.getElementById("optSymbol").checked;
+  
+  let chars = "";
+  if(l) chars += "abcdefghijklmnopqrstuvwxyz";
+  if(u) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  if(d) chars += "0123456789";
+  if(s) chars += "!@#$%^&*()_+~`|}{[]:;?><,./-=";
+  
+  if(!chars) {
+    chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; // fallback
+    document.getElementById("optLower").checked = true;
+    document.getElementById("optUpper").checked = true;
+    document.getElementById("optDigit").checked = true;
+  }
+  
+  let pwd = "";
+  const arr = new Uint32Array(len);
+  crypto.getRandomValues(arr);
+  for (let i = 0; i < len; i++) {
+    pwd += chars[arr[i] % chars.length];
+  }
+  
+  const out = document.getElementById("genPwd");
+  out.textContent = pwd;
+  out.classList.remove("empty");
+  out.classList.add("pulse");
+  setTimeout(() => out.classList.remove("pulse"), 300);
+  
+  document.getElementById("genCopy").style.display = "grid";
+  document.getElementById("genCopy").classList.remove("copied");
+  document.getElementById("genCopy").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  
+  const c = classesOf(pwd);
+  const pool = poolSizeOf(c);
+  const ent = calcEntropy(pwd.length, pool);
+  let sc = 0;
+  if(ent>25) sc=1; if(ent>40) sc=2; if(ent>60) sc=3; if(ent>80) sc=4; if(ent>100&&len>=16) sc=5;
+  
+  document.getElementById("genMeta").style.display = "flex";
+  document.getElementById("genBits").textContent = `${I18N[LANG].genBitsPrefix}: ${Math.round(ent)} bits`;
+  document.getElementById("genScore").textContent = `${I18N[LANG].genScorePrefix}: ${sc}/5 (${I18N[LANG].verdicts[sc]})`;
+});
+
+document.getElementById("genCopy").addEventListener("click", (e) => {
+  const pwd = document.getElementById("genPwd").textContent;
+  if (pwd && pwd !== I18N[LANG].genPlaceholder) {
+    navigator.clipboard.writeText(pwd).then(() => {
+      const btn = e.currentTarget;
+      btn.classList.add("copied");
+      btn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+      setTimeout(() => {
+        btn.classList.remove("copied");
+        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+      }, 2000);
+    });
+  }
+});
+
+// Init strings
+document.querySelectorAll("[data-i18n]").forEach(el => {
+  const k = el.getAttribute("data-i18n");
+  if(I18N[LANG][k]) el.textContent = I18N[LANG][k];
+});
+  </script>
+</body>
+</html>
