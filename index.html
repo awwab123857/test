@@ -7,26 +7,26 @@
 <meta name="description" content="أداة دقيقة لتحليل قوة كلمات المرور باستخدام الإنتروبيا، تقدير وقت الكسر، كشف الأنماط، وأكثر من 7 مقاييس احترافية." />
 <style>
   :root {
-    --bg-0: #0a0e1a;
-    --bg-1: #0f1424;
-    --bg-2: #161c30;
-    --bg-3: #1d2540;
-    --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.16);
-    --text-0: #f1f5ff;
-    --text-1: #c5cee0;
-    --text-2: #8089a3;
-    --text-3: #545d75;
-    --accent: #6c8cff;
-    --accent-2: #9d6cff;
-    --accent-3: #ff6cb5;
-    --green: #22c55e;
-    --lime: #84cc16;
-    --yellow: #eab308;
-    --orange: #f97316;
-    --red: #ef4444;
-    --shadow-1: 0 10px 30px rgba(0, 0, 0, 0.35);
-    --shadow-2: 0 20px 60px rgba(0, 0, 0, 0.5);
+    --bg-0: #ffffff;
+    --bg-1: #f7f8fb;
+    --bg-2: #eef0f6;
+    --bg-3: #e5e8f0;
+    --border: rgba(20, 25, 45, 0.10);
+    --border-strong: rgba(20, 25, 45, 0.18);
+    --text-0: #12162a;
+    --text-1: #3a4258;
+    --text-2: #6b7488;
+    --text-3: #99a0b3;
+    --accent: #4a6cf7;
+    --accent-2: #8a4af7;
+    --accent-3: #f74a94;
+    --green: #16a34a;
+    --lime: #65a30d;
+    --yellow: #ca8a04;
+    --orange: #ea580c;
+    --red: #dc2626;
+    --shadow-1: 0 10px 30px rgba(20, 25, 45, 0.08);
+    --shadow-2: 0 20px 60px rgba(20, 25, 45, 0.12);
     --radius: 14px;
   }
   * { box-sizing: border-box; }
@@ -35,15 +35,15 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Tajawal", "Cairo", "Helvetica Neue", Arial, sans-serif;
     color: var(--text-0);
     background:
-      radial-gradient(1200px 600px at 80% -10%, rgba(108, 140, 255, 0.15), transparent 60%),
-      radial-gradient(900px 500px at -10% 30%, rgba(157, 108, 255, 0.12), transparent 60%),
-      radial-gradient(1000px 600px at 50% 120%, rgba(255, 108, 181, 0.08), transparent 60%),
+      radial-gradient(1200px 600px at 80% -10%, rgba(74, 108, 247, 0.08), transparent 60%),
+      radial-gradient(900px 500px at -10% 30%, rgba(138, 74, 247, 0.06), transparent 60%),
+      radial-gradient(1000px 600px at 50% 120%, rgba(247, 74, 148, 0.05), transparent 60%),
       linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, var(--bg-0));
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  
+
   /* --- إعدادات شاشة التحميل --- */
   #loadingOverlay {
     position: fixed;
@@ -91,7 +91,7 @@
     width: 42px; height: 42px; border-radius: 12px;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
     display: grid; place-items: center;
-    box-shadow: 0 8px 24px rgba(108, 140, 255, 0.35); position: relative;
+    box-shadow: 0 8px 24px rgba(74, 108, 247, 0.30); position: relative;
   }
   .brand-mark::after {
     content: ""; position: absolute; inset: 0; border-radius: 12px;
@@ -101,16 +101,43 @@
   .brand-mark svg { width: 22px; height: 22px; color: white; }
   .brand h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: -0.01em; }
   .brand .sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+  .top-actions { display: flex; align-items: center; gap: 8px; position: relative; }
   .lang-toggle {
     background: var(--bg-2); color: var(--text-1); border: 1px solid var(--border);
     padding: 8px 14px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 500;
     transition: all 0.2s;
   }
   .lang-toggle:hover { background: var(--bg-3); border-color: var(--border-strong); }
+
+  /* --- Hamburger menu --- */
+  .menu-wrap { position: relative; }
+  .menu-btn {
+    background: var(--bg-2); color: var(--text-1); border: 1px solid var(--border);
+    width: 38px; height: 38px; border-radius: 10px; cursor: pointer;
+    display: grid; place-items: center; transition: all 0.2s;
+  }
+  .menu-btn:hover { background: var(--bg-3); border-color: var(--border-strong); }
+  .menu-btn svg { width: 19px; height: 19px; }
+  .menu-dropdown {
+    position: absolute; top: calc(100% + 8px); inset-inline-end: 0;
+    background: var(--bg-0); border: 1px solid var(--border-strong); border-radius: 12px;
+    box-shadow: var(--shadow-2); min-width: 200px; padding: 6px; z-index: 500;
+    display: none; flex-direction: column; gap: 2px;
+  }
+  .menu-dropdown.open { display: flex; }
+  .menu-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px;
+    font-size: 14px; color: var(--text-1); cursor: pointer; background: transparent; border: none;
+    text-align: start; width: 100%; font-family: inherit; transition: all 0.15s;
+  }
+  .menu-item:hover { background: var(--bg-1); color: var(--text-0); }
+  .menu-item.active { background: linear-gradient(180deg, rgba(74, 108, 247, 0.10), rgba(74, 108, 247, 0.03)); color: var(--text-0); }
+  .menu-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
   .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 22px; }
   @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
   .card {
-    background: linear-gradient(180deg, rgba(22, 28, 48, 0.85), rgba(15, 20, 36, 0.85));
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(247, 248, 251, 0.95));
     border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
     backdrop-filter: blur(10px); box-shadow: var(--shadow-1);
   }
@@ -118,13 +145,13 @@
   .card h2 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
   .input-wrap { position: relative; }
   .pwd-input {
-    width: 100%; background: var(--bg-0); color: var(--text-0);
+    width: 100%; background: var(--bg-1); color: var(--text-0);
     border: 1.5px solid var(--border-strong); border-radius: 12px;
     padding: 18px 110px 18px 18px; font-size: 17px;
     font-family: "SF Mono", Menlo, Consolas, monospace;
     letter-spacing: 0.02em; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
   }
-  .pwd-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.18); }
+  .pwd-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74, 108, 247, 0.15); }
   .pwd-input::placeholder { color: var(--text-3); }
   .pwd-actions { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); display: flex; gap: 4px; }
   .icon-btn {
@@ -135,27 +162,27 @@
   .icon-btn:hover { color: var(--text-0); background: var(--bg-3); }
   .icon-btn svg { width: 18px; height: 18px; }
   .strength-row { margin-top: 18px; display: flex; align-items: center; gap: 14px; }
-  .bar { flex: 1; height: 10px; background: var(--bg-0); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+  .bar { flex: 1; height: 10px; background: var(--bg-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
   .bar-fill { height: 100%; width: 0%; border-radius: 999px; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s; background: var(--red); }
   .score-circle {
     width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center;
-    font-size: 18px; font-weight: 700; background: var(--bg-0);
+    font-size: 18px; font-weight: 700; background: var(--bg-1);
     border: 2px solid var(--border-strong); color: var(--text-1);
     transition: all 0.3s; flex-shrink: 0;
   }
   .strength-label { font-size: 13px; color: var(--text-2); margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
   .strength-label .verdict { font-size: 14px; font-weight: 600; }
   .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
-  .metric { background: var(--bg-0); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .metric { background: var(--bg-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
   .metric .label { font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
   .metric .value { font-size: 18px; font-weight: 600; color: var(--text-0); font-variant-numeric: tabular-nums; }
   .metric .sub { font-size: 11px; color: var(--text-3); margin-top: 2px; }
   .comp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-  .chip { background: var(--bg-0); border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 11px; color: var(--text-2); transition: all 0.25s; }
-  .chip.active { background: linear-gradient(180deg, rgba(108, 140, 255, 0.12), rgba(108, 140, 255, 0.04)); border-color: rgba(108, 140, 255, 0.4); color: var(--text-0); }
+  .chip { background: var(--bg-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 8px; text-align: center; font-size: 11px; color: var(--text-2); transition: all 0.25s; }
+  .chip.active { background: linear-gradient(180deg, rgba(74, 108, 247, 0.10), rgba(74, 108, 247, 0.03)); border-color: rgba(74, 108, 247, 0.35); color: var(--text-0); }
   .chip .glyph { font-size: 16px; margin-bottom: 4px; opacity: 0.9; }
   .crack-table { margin-top: 12px; display: grid; gap: 6px; }
-  .crack-row { display: grid; grid-template-columns: 1fr auto; align-items: center; background: var(--bg-0); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
+  .crack-row { display: grid; grid-template-columns: 1fr auto; align-items: center; background: var(--bg-1); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 13px; }
   .crack-row .scenario { color: var(--text-1); }
   .crack-row .scenario small { display: block; color: var(--text-3); font-size: 11px; margin-top: 2px; }
   .crack-row .time { font-family: "SF Mono", Menlo, monospace; font-weight: 600; color: var(--text-0); font-variant-numeric: tabular-nums; }
@@ -163,41 +190,94 @@
   .crack-row.med .time { color: var(--orange); }
   .crack-row.strong .time { color: var(--green); }
   .checklist { display: grid; gap: 6px; margin-top: 10px; }
-  .check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); padding: 8px 12px; border-radius: 8px; background: var(--bg-0); border: 1px solid var(--border); transition: all 0.2s; }
-  .check .ic { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: rgba(255, 255, 255, 0.04); color: var(--text-3); }
-  .check.done { color: var(--text-0); border-color: rgba(34, 197, 94, 0.3); }
+  .check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-2); padding: 8px 12px; border-radius: 8px; background: var(--bg-1); border: 1px solid var(--border); transition: all 0.2s; }
+  .check .ic { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: rgba(20, 25, 45, 0.05); color: var(--text-3); }
+  .check.done { color: var(--text-0); border-color: rgba(22, 163, 74, 0.3); }
   .check.done .ic { background: var(--green); color: white; }
   .check.fail { color: var(--text-1); }
-  .check.fail .ic { background: rgba(239, 68, 68, 0.15); color: var(--red); }
-  .suggestions { margin-top: 12px; padding: 14px 16px; background: linear-gradient(180deg, rgba(108, 140, 255, 0.08), rgba(157, 108, 255, 0.05)); border: 1px solid rgba(108, 140, 255, 0.2); border-radius: 10px; font-size: 13px; color: var(--text-1); line-height: 1.6; }
+  .check.fail .ic { background: rgba(220, 38, 38, 0.12); color: var(--red); }
+  .suggestions { margin-top: 12px; padding: 14px 16px; background: linear-gradient(180deg, rgba(74, 108, 247, 0.06), rgba(138, 74, 247, 0.04)); border: 1px solid rgba(74, 108, 247, 0.2); border-radius: 10px; font-size: 13px; color: var(--text-1); line-height: 1.6; }
   .suggestions strong { color: var(--text-0); }
   .suggestions ul { margin: 6px 0 0; padding-inline-start: 18px; }
   .suggestions li { margin: 3px 0; }
-  .gen-row { margin-top: 18px; display: flex; align-items: center; gap: 8px; background: var(--bg-0); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .gen-row { margin-top: 18px; display: flex; align-items: center; gap: 8px; background: var(--bg-1); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
   .gen-row .gen-pwd { flex: 1; font-family: "SF Mono", Menlo, monospace; font-size: 14px; color: var(--text-0); letter-spacing: 0.02em; word-break: break-all; min-height: 1.4em; }
   .gen-row .gen-pwd.empty { color: var(--text-3); font-family: inherit; font-style: italic; font-size: 12px; }
   .gen-btn { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: transform 0.1s, box-shadow 0.2s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .gen-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(108, 140, 255, 0.4); }
+  .gen-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(74, 108, 247, 0.35); }
   .gen-btn:active { transform: translateY(0); }
   .gen-btn svg { width: 14px; height: 14px; }
   .gen-meta { display: flex; gap: 14px; font-size: 11px; color: var(--text-2); margin-top: 8px; }
   .gen-options { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
   .gen-options label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
   .gen-options input[type=checkbox] { accent-color: var(--accent); cursor: pointer; }
-  .gen-options input[type=number] { background: var(--bg-0); color: var(--text-0); border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 6px; width: 56px; font-size: 12px; outline: none; }
+  .gen-options input[type=number] { background: var(--bg-1); color: var(--text-0); border: 1px solid var(--border-strong); border-radius: 6px; padding: 3px 6px; width: 56px; font-size: 12px; outline: none; }
   .gen-copy-btn { background: transparent; color: var(--text-2); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; cursor: pointer; display: grid; place-items: center; transition: all 0.15s; }
   .gen-copy-btn:hover { color: var(--text-0); border-color: var(--border-strong); background: var(--bg-3); }
   .gen-copy-btn svg { width: 16px; height: 16px; }
   .gen-copy-btn.copied { color: var(--green); border-color: var(--green); }
   .patterns { display: grid; gap: 6px; margin-top: 10px; }
-  .pattern-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(249, 115, 22, 0.1); color: var(--orange); border: 1px solid rgba(249, 115, 22, 0.3); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; }
-  .pattern-tag.crit { background: rgba(239, 68, 68, 0.1); color: var(--red); border-color: rgba(239, 68, 68, 0.3); }
+  .pattern-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(234, 88, 12, 0.08); color: var(--orange); border: 1px solid rgba(234, 88, 12, 0.28); padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 500; }
+  .pattern-tag.crit { background: rgba(220, 38, 38, 0.08); color: var(--red); border-color: rgba(220, 38, 38, 0.28); }
   .pattern-tag .x { font-size: 14px; }
   .note { margin-top: 22px; text-align: center; font-size: 12px; color: var(--text-3); line-height: 1.6; }
   .empty { text-align: center; color: var(--text-3); padding: 20px 10px; font-size: 13px; }
   body.ltr-mode { direction: ltr; }
   @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.06); } 100% { transform: scale(1); } }
   .pulse { animation: pulse 0.3s ease; }
+
+  /* --- Pages --- */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Activity intro */
+  .activity-card {
+    max-width: 640px; margin: 40px auto; text-align: center; padding: 40px 30px;
+  }
+  .activity-icon {
+    width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-3));
+    display: grid; place-items: center; box-shadow: 0 10px 28px rgba(247, 74, 148, 0.3);
+  }
+  .activity-icon svg { width: 32px; height: 32px; color: white; }
+  .activity-card h2 { font-size: 22px; margin: 0 0 12px; color: var(--text-0); border: none; padding: 0; }
+  .activity-card p { font-size: 14px; color: var(--text-2); line-height: 1.8; margin: 0 0 26px; }
+  .start-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; border: none;
+    padding: 14px 32px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s; box-shadow: 0 10px 24px rgba(74, 108, 247, 0.32);
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(74, 108, 247, 0.4); }
+
+  /* Quiz */
+  .quiz-card { max-width: 640px; margin: 30px auto; }
+  .quiz-progress { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .quiz-progress .bar { flex: 1; }
+  .quiz-progress .count { font-size: 12px; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .quiz-q { font-size: 17px; font-weight: 700; color: var(--text-0); margin-bottom: 18px; line-height: 1.6; }
+  .quiz-options { display: grid; gap: 10px; }
+  .quiz-opt {
+    text-align: start; background: var(--bg-1); border: 1.5px solid var(--border); border-radius: 12px;
+    padding: 14px 16px; font-size: 14px; color: var(--text-1); cursor: pointer; font-family: inherit;
+    transition: all 0.15s;
+  }
+  .quiz-opt:hover { border-color: var(--accent); background: var(--bg-2); }
+  .quiz-opt.selected { border-color: var(--accent); background: linear-gradient(180deg, rgba(74,108,247,0.10), rgba(74,108,247,0.03)); color: var(--text-0); font-weight: 600; }
+  .quiz-nav { display: flex; justify-content: flex-end; margin-top: 22px; }
+  .quiz-nav button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* Results */
+  .results-card { max-width: 680px; margin: 30px auto; }
+  .results-score { text-align: center; padding: 10px 0 24px; }
+  .results-score .big { font-size: 42px; font-weight: 800; color: var(--accent); }
+  .results-score .lbl { font-size: 13px; color: var(--text-2); margin-top: 4px; }
+  .result-row { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; background: var(--bg-1); }
+  .result-row .rq { font-size: 14px; font-weight: 700; color: var(--text-0); margin-bottom: 8px; }
+  .result-row .ra { font-size: 13px; color: var(--text-2); margin-bottom: 4px; }
+  .result-row .ra.wrong { color: var(--red); }
+  .result-row .ra.right { color: var(--green); font-weight: 600; }
+  .result-row .rex { font-size: 13px; color: var(--text-1); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); line-height: 1.6; }
+  .results-actions { display: flex; gap: 10px; justify-content: center; margin-top: 24px; }
 </style>
 </head>
 <body>
@@ -220,93 +300,156 @@
           <div class="sub" data-i18n="subtitle">تحليل دقيق بـ 7 مقاييس احترافية</div>
         </div>
       </div>
-      <button class="lang-toggle" id="langBtn">EN</button>
-    </header>
-
-    <div class="grid">
-      <!-- LEFT: Input + Score -->
-      <div class="card">
-        <h2><span class="dot"></span><span data-i18n="yourPwd">كلمة مرورك</span></h2>
-        <div class="input-wrap">
-          <input type="password" id="pwd" class="pwd-input" placeholder="اكتب كلمة المرور هنا…" autocomplete="off" spellcheck="false" />
-          <div class="pwd-actions">
-            <button class="icon-btn" id="togglePwd" title="إظهار/إخفاء" aria-label="toggle password">
-              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      <div class="top-actions">
+        <button class="lang-toggle" id="langBtn">EN</button>
+        <div class="menu-wrap">
+          <button class="menu-btn" id="menuBtn" aria-label="menu" title="القائمة">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <div class="menu-dropdown" id="menuDropdown">
+            <button class="menu-item active" id="menuHome" data-target="page-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span data-i18n="menuHome">القائمة الرئيسية</span>
             </button>
-            <button class="icon-btn" id="clearPwd" title="مسح" aria-label="clear">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <button class="menu-item" id="menuActivity" data-target="page-activity-intro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span data-i18n="menuActivity">الفعالية</span>
             </button>
           </div>
         </div>
+      </div>
+    </header>
 
-        <div class="strength-row">
-          <div class="bar"><div class="bar-fill" id="barFill"></div></div>
-          <div class="score-circle" id="scoreCircle">0</div>
-        </div>
-        <div class="strength-label">
-          <span data-i18n="strengthLabel">القوة</span>
-          <span class="verdict" id="verdict" data-i18n="empty">—</span>
+    <!-- ============ PAGE: MAIN ANALYZER ============ -->
+    <div class="page active" id="page-main">
+      <div class="grid">
+        <!-- LEFT: Input + Score -->
+        <div class="card">
+          <h2><span class="dot"></span><span data-i18n="yourPwd">كلمة مرورك</span></h2>
+          <div class="input-wrap">
+            <input type="password" id="pwd" class="pwd-input" placeholder="اكتب كلمة المرور هنا…" autocomplete="off" spellcheck="false" />
+            <div class="pwd-actions">
+              <button class="icon-btn" id="togglePwd" title="إظهار/إخفاء" aria-label="toggle password">
+                <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button class="icon-btn" id="clearPwd" title="مسح" aria-label="clear">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="strength-row">
+            <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+            <div class="score-circle" id="scoreCircle">0</div>
+          </div>
+          <div class="strength-label">
+            <span data-i18n="strengthLabel">القوة</span>
+            <span class="verdict" id="verdict" data-i18n="empty">—</span>
+          </div>
+
+          <h2 style="margin-top:22px"><span class="dot" style="background:var(--accent-2)"></span><span data-i18n="composition">التركيبة</span></h2>
+          <div class="comp" id="comp">
+            <div class="chip" data-set="lower"><div class="glyph">abc</div><div data-i18n="lower">حروف صغيرة</div><div data-count>0</div></div>
+            <div class="chip" data-set="upper"><div class="glyph">ABC</div><div data-i18n="upper">حروف كبيرة</div><div data-count>0</div></div>
+            <div class="chip" data-set="digit"><div class="glyph">123</div><div data-i18n="digit">أرقام</div><div data-count>0</div></div>
+            <div class="chip" data-set="symbol"><div class="glyph">@#!</div><div data-i18n="symbol">رموز</div><div data-count>0</div></div>
+          </div>
+
+          <div id="patternsWrap" style="display:none">
+            <h2 style="margin-top:22px"><span class="dot" style="background:var(--orange)"></span><span data-i18n="patternsFound">أنماط مكتشفة</span></h2>
+            <div class="patterns" id="patterns"></div>
+          </div>
         </div>
 
-        <h2 style="margin-top:22px"><span class="dot" style="background:var(--accent-2)"></span><span data-i18n="composition">التركيبة</span></h2>
-        <div class="comp" id="comp">
-          <div class="chip" data-set="lower"><div class="glyph">abc</div><div data-i18n="lower">حروف صغيرة</div><div data-count>0</div></div>
-          <div class="chip" data-set="upper"><div class="glyph">ABC</div><div data-i18n="upper">حروف كبيرة</div><div data-count>0</div></div>
-          <div class="chip" data-set="digit"><div class="glyph">123</div><div data-i18n="digit">أرقام</div><div data-count>0</div></div>
-          <div class="chip" data-set="symbol"><div class="glyph">@#!</div><div data-i18n="symbol">رموز</div><div data-count>0</div></div>
-        </div>
+        <!-- RIGHT: Detailed metrics -->
+        <div class="card">
+          <h2><span class="dot" style="background:var(--accent-3)"></span><span data-i18n="metrics">المقاييس</span></h2>
 
-        <div id="patternsWrap" style="display:none">
-          <h2 style="margin-top:22px"><span class="dot" style="background:var(--orange)"></span><span data-i18n="patternsFound">أنماط مكتشفة</span></h2>
-          <div class="patterns" id="patterns"></div>
+          <div class="metrics">
+            <div class="metric"><div class="label" data-i18n="entropyLabel">الإنتروبيا</div><div class="value"><span id="entropyVal">0</span> <span style="font-size:12px;color:var(--text-2)">bits</span></div><div class="sub" id="entropyQuality">—</div></div>
+            <div class="metric"><div class="label" data-i18n="lengthLabel">الطول</div><div class="value"><span id="lengthVal">0</span> <span style="font-size:12px;color:var(--text-2)" data-i18n="chars">حرف</span></div><div class="sub" id="lengthQuality">—</div></div>
+            <div class="metric"><div class="label" data-i18n="uniquenessLabel">التفرّد</div><div class="value"><span id="uniqueVal">0</span><span style="font-size:12px;color:var(--text-2)">/<span id="uniqueTotal">0</span></span></div><div class="sub" data-i18n="uniqueDesc">أحرف فريدة</div></div>
+            <div class="metric"><div class="label" data-i18n="poolLabel">حجم المجمعة</div><div class="value"><span id="poolVal">0</span></div><div class="sub" data-i18n="poolDesc">رمز ممكن لكل موضع</div></div>
+          </div>
+
+          <h2 style="margin-top:22px"><span class="dot" style="background:var(--green)"></span><span data-i18n="crackTime">وقت الكسر المُقدّر</span></h2>
+          <div class="crack-table" id="crackTable"><div class="empty" data-i18n="emptyCrack">أدخل كلمة مرور لعرض التقديرات</div></div>
+
+          <h2 style="margin-top:22px"><span class="dot" style="background:var(--yellow)"></span><span data-i18n="checklist">قائمة التحقق</span></h2>
+          <div class="checklist" id="checklist"><div class="empty" data-i18n="emptyCheck">—</div></div>
+
+          <div class="suggestions" id="suggestions" style="display:none"></div>
+
+          <h2 style="margin-top:22px"><span class="dot" style="background:var(--accent)"></span><span data-i18n="generator">مولّد كلمة مرور قوية</span></h2>
+          <div class="gen-row">
+            <div class="gen-pwd empty" id="genPwd" data-i18n="genPlaceholder">انقر "توليد" للحصول على كلمة مرور قوية</div>
+            <button class="gen-copy-btn" id="genCopy" title="نسخ" aria-label="copy" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <div class="gen-meta" id="genMeta" style="display:none">
+            <span id="genBits">—</span>
+            <span id="genScore">—</span>
+          </div>
+          <div class="gen-options">
+            <label><span data-i18n="genLen">الطول</span> <input type="number" id="genLen" min="8" max="64" value="20" /></label>
+            <label><input type="checkbox" id="optLower" checked /> <span data-i18n="lower">حروف صغيرة</span></label>
+            <label><input type="checkbox" id="optUpper" checked /> <span data-i18n="upper">حروف كبيرة</span></label>
+            <label><input type="checkbox" id="optDigit" checked /> <span data-i18n="digit">أرقام</span></label>
+            <label><input type="checkbox" id="optSymbol" checked /> <span data-i18n="symbol">رموز</span></label>
+            <button class="gen-btn" id="genBtn" style="margin-inline-start:auto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.6-7.2"/><path d="M21 3v6h-6"/></svg>
+              <span data-i18n="genBtn">توليد</span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- RIGHT: Detailed metrics -->
-      <div class="card">
-        <h2><span class="dot" style="background:var(--accent-3)"></span><span data-i18n="metrics">المقاييس</span></h2>
+      <p class="note" data-i18n="note">كل التحليل يتم محلياً في متصفحك — لا يتم إرسال كلمة المرور لأي خادم. التقديرات مبنية على الإنتروبيا المعلوماتية ومعايير NIST SP 800-63B.</p>
+    </div>
 
-        <div class="metrics">
-          <div class="metric"><div class="label" data-i18n="entropyLabel">الإنتروبيا</div><div class="value"><span id="entropyVal">0</span> <span style="font-size:12px;color:var(--text-2)">bits</span></div><div class="sub" id="entropyQuality">—</div></div>
-          <div class="metric"><div class="label" data-i18n="lengthLabel">الطول</div><div class="value"><span id="lengthVal">0</span> <span style="font-size:12px;color:var(--text-2)" data-i18n="chars">حرف</span></div><div class="sub" id="lengthQuality">—</div></div>
-          <div class="metric"><div class="label" data-i18n="uniquenessLabel">التفرّد</div><div class="value"><span id="uniqueVal">0</span><span style="font-size:12px;color:var(--text-2)">/<span id="uniqueTotal">0</span></span></div><div class="sub" data-i18n="uniqueDesc">أحرف فريدة</div></div>
-          <div class="metric"><div class="label" data-i18n="poolLabel">حجم المجمعة</div><div class="value"><span id="poolVal">0</span></div><div class="sub" data-i18n="poolDesc">رمز ممكن لكل موضع</div></div>
+    <!-- ============ PAGE: ACTIVITY INTRO ============ -->
+    <div class="page" id="page-activity-intro">
+      <div class="card activity-card">
+        <div class="activity-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </div>
+        <h2 id="actTitle">فعالية: كم تعرف عن كلمات المرور؟ 😄</h2>
+        <p id="actDesc">هذه فعالية تفاعلية خفيفة مكوّنة من 10 أسئلة فكاهية عن كلمات المرور وأمن المعلومات. أجب على الأسئلة بأفضل ما لديك، وفي النهاية ستحصل على نتيجتك مع شرح كل إجابة. جاهز تختبر معلوماتك (وتضحك شوي)؟</p>
+        <button class="start-btn" id="startActivityBtn">ابدأ الفعالية 🚀</button>
+      </div>
+    </div>
 
-        <h2 style="margin-top:22px"><span class="dot" style="background:var(--green)"></span><span data-i18n="crackTime">وقت الكسر المُقدّر</span></h2>
-        <div class="crack-table" id="crackTable"><div class="empty" data-i18n="emptyCrack">أدخل كلمة مرور لعرض التقديرات</div></div>
-
-        <h2 style="margin-top:22px"><span class="dot" style="background:var(--yellow)"></span><span data-i18n="checklist">قائمة التحقق</span></h2>
-        <div class="checklist" id="checklist"><div class="empty" data-i18n="emptyCheck">—</div></div>
-
-        <div class="suggestions" id="suggestions" style="display:none"></div>
-
-        <h2 style="margin-top:22px"><span class="dot" style="background:var(--accent)"></span><span data-i18n="generator">مولّد كلمة مرور قوية</span></h2>
-        <div class="gen-row">
-          <div class="gen-pwd empty" id="genPwd" data-i18n="genPlaceholder">انقر "توليد" للحصول على كلمة مرور قوية</div>
-          <button class="gen-copy-btn" id="genCopy" title="نسخ" aria-label="copy" style="display:none">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          </button>
+    <!-- ============ PAGE: QUIZ ============ -->
+    <div class="page" id="page-quiz">
+      <div class="card quiz-card">
+        <div class="quiz-progress">
+          <div class="bar"><div class="bar-fill" id="quizBarFill" style="background:var(--accent); width:10%"></div></div>
+          <div class="count" id="quizCount">1 / 10</div>
         </div>
-        <div class="gen-meta" id="genMeta" style="display:none">
-          <span id="genBits">—</span>
-          <span id="genScore">—</span>
-        </div>
-        <div class="gen-options">
-          <label><span data-i18n="genLen">الطول</span> <input type="number" id="genLen" min="8" max="64" value="20" /></label>
-          <label><input type="checkbox" id="optLower" checked /> <span data-i18n="lower">حروف صغيرة</span></label>
-          <label><input type="checkbox" id="optUpper" checked /> <span data-i18n="upper">حروف كبيرة</span></label>
-          <label><input type="checkbox" id="optDigit" checked /> <span data-i18n="digit">أرقام</span></label>
-          <label><input type="checkbox" id="optSymbol" checked /> <span data-i18n="symbol">رموز</span></label>
-          <button class="gen-btn" id="genBtn" style="margin-inline-start:auto">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3.6-7.2"/><path d="M21 3v6h-6"/></svg>
-            <span data-i18n="genBtn">توليد</span>
-          </button>
+        <div class="quiz-q" id="quizQ">—</div>
+        <div class="quiz-options" id="quizOptions"></div>
+        <div class="quiz-nav">
+          <button class="gen-btn" id="quizNextBtn" disabled>التالي</button>
         </div>
       </div>
     </div>
 
-    <p class="note" data-i18n="note">كل التحليل يتم محلياً في متصفحك — لا يتم إرسال كلمة المرور لأي خادم. التقديرات مبنية على الإنتروبيا المعلوماتية ومعايير NIST SP 800-63B.</p>
+    <!-- ============ PAGE: RESULTS ============ -->
+    <div class="page" id="page-results">
+      <div class="card results-card">
+        <div class="results-score">
+          <div class="big" id="resultsScore">0/10</div>
+          <div class="lbl" id="resultsLbl">نتيجتك في فعالية كلمات المرور</div>
+        </div>
+        <div id="resultsList"></div>
+        <div class="results-actions">
+          <button class="gen-btn" id="retryQuizBtn">أعد المحاولة 🔁</button>
+          <button class="lang-toggle" id="backHomeBtn">القائمة الرئيسية</button>
+        </div>
+      </div>
+    </div>
+
   </div>
   <script>
 /* ============================================================
@@ -319,7 +462,7 @@ window.addEventListener('load', () => {
       overlay.style.opacity = '0';
       setTimeout(() => overlay.remove(), 600);
     }
-  }, 2500); // الشاشة تستمر لثانيتين ونصف
+  }, 2500);
 });
 
 /* ============================================================
@@ -334,7 +477,7 @@ const I18N = {
     patternsFound: "أنماط مكتشفة", metrics: "المقاييس", entropyLabel: "الإنتروبيا", lengthLabel: "الطول",
     chars: "حرف", uniquenessLabel: "التفرّد", uniqueDesc: "أحرف فريدة", poolLabel: "حجم المجمعة",
     poolDesc: "رمز ممكن لكل موضع", crackTime: "وقت الكسر المُقدّر", checklist: "قائمة التحقق",
-    note: "كل التحليل يتم محلياً في متصفحك — لا يتم إرسال كلمة المرور لأي خادم. التقديرات مبنية على الإنتروبيا المعلوماتية ومعايير NIST SP 800-63B.",
+    note: "منصور الردادي - سعد التميمي - حامد المالكي - اواب فيره — لا يتم إرسال كلمة المرور لأي خادم. التقديرات مبنية على الإنتروبيا المعلوماتية ومعايير NIST SP 800-63B.",
     empty: "—", emptyCrack: "أدخل كلمة مرور لعرض التقديرات", emptyCheck: "—",
     verdicts: ["ضعيفة جداً", "ضعيفة", "متوسطة", "قوية", "قوية جداً", "ممتازة"],
     enQualities: ["منخفضة", "مقبولة", "جيدة", "ممتازة"],
@@ -351,6 +494,7 @@ const I18N = {
     patternFewUniq: "أحرف متكررة بكثرة", patternCom: "كلمة مرور شائعة",
     generator: "مولّد كلمة مرور قوية", genPlaceholder: "انقر \"توليد\" للحصول على كلمة مرور قوية",
     genBtn: "توليد", genLen: "الطول", genCopied: "✓ تم النسخ", genBitsPrefix: "إنتروبيا", genScorePrefix: "القوة",
+    menuHome: "القائمة الرئيسية", menuActivity: "الفعالية",
     checks: [
       { id: "len12", label: "12 حرف على الأقل" }, { id: "len16", label: "16 حرف على الأقل" },
       { id: "lower", label: "تحتوي حروفاً صغيرة" }, { id: "upper", label: "تحتوي حروفاً كبيرة" },
@@ -384,6 +528,7 @@ const I18N = {
     patternFewUniq: "High repetition", patternCom: "Common password",
     generator: "Strong password generator", genPlaceholder: "Click \"Generate\" for a strong password",
     genBtn: "Generate", genLen: "Length", genCopied: "✓ Copied", genBitsPrefix: "Entropy", genScorePrefix: "Strength",
+    menuHome: "Main menu", menuActivity: "Activity",
     checks: [
       { id: "len12", label: "At least 12 characters" }, { id: "len16", label: "At least 16 characters" },
       { id: "lower", label: "Contains lowercase" }, { id: "upper", label: "Contains uppercase" },
@@ -518,7 +663,6 @@ function analyze() {
   const patterns = detectPatterns(pwd);
   const uniqCount = new Set(pwd).size;
 
-  // Update UI Stats
   document.querySelector('[data-set="lower"]').className = "chip" + (c.lower ? " active" : "");
   document.querySelector('[data-set="lower"] [data-count]').textContent = c.lower;
   document.querySelector('[data-set="upper"]').className = "chip" + (c.upper ? " active" : "");
@@ -534,7 +678,6 @@ function analyze() {
   document.getElementById("uniqueTotal").textContent = len;
   document.getElementById("poolVal").textContent = pool;
 
-  // Entropy quality string
   let eq = 0;
   if (entropy > 40) eq = 1;
   if (entropy > 60) eq = 2;
@@ -542,7 +685,6 @@ function analyze() {
   document.getElementById("entropyQuality").textContent = len ? I18N[LANG].enQualities[eq] : "—";
   document.getElementById("lengthQuality").textContent = len ? (len >= 12 ? (len >= 16 ? I18N[LANG].enQualities[3] : I18N[LANG].enQualities[2]) : I18N[LANG].enQualities[0]) : "—";
 
-  // Check patterns
   const pwEl = document.getElementById("patternsWrap");
   const pEl = document.getElementById("patterns");
   if (patterns.length > 0) {
@@ -552,7 +694,6 @@ function analyze() {
     pwEl.style.display = "none";
   }
 
-  // Calculate score (0-5)
   let score = 0;
   if (len > 0) {
     if (entropy > 25) score = 1;
@@ -563,22 +704,20 @@ function analyze() {
     if (patterns.some(p => p.crit)) score = Math.min(score, 1);
   }
 
-  // UI Bar/Verdict update
-  const fills = ["#ef4444", "#f97316", "#eab308", "#84cc16", "#22c55e", "#10b981"];
+  const fills = ["#dc2626", "#ea580c", "#ca8a04", "#65a30d", "#16a34a", "#0d9488"];
   const bar = document.getElementById("barFill");
   bar.style.width = len ? `${Math.max(5, (score/5)*100)}%` : "0%";
   bar.style.background = fills[score];
-  
+
   const sc = document.getElementById("scoreCircle");
   sc.textContent = score;
   sc.style.borderColor = len ? fills[score] : "var(--border-strong)";
   sc.style.color = len ? fills[score] : "var(--text-1)";
-  
+
   const v = document.getElementById("verdict");
   v.textContent = len ? I18N[LANG].verdicts[score] : I18N[LANG].empty;
   v.style.color = len ? fills[score] : "inherit";
 
-  // Crack times
   const ct = document.getElementById("crackTable");
   if (len === 0) {
     ct.innerHTML = `<div class="empty">${I18N[LANG].emptyCrack}</div>`;
@@ -603,7 +742,6 @@ function analyze() {
     }).join("");
   }
 
-  // Checklist
   const cl = document.getElementById("checklist");
   if (len === 0) {
     cl.innerHTML = `<div class="empty">${I18N[LANG].emptyCheck}</div>`;
@@ -644,16 +782,16 @@ document.getElementById("langBtn").addEventListener("click", () => {
   document.getElementById("langBtn").textContent = LANG === "ar" ? "EN" : "AR";
   document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
   document.body.className = LANG === "en" ? "ltr-mode" : "";
-  
+
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const k = el.getAttribute("data-i18n");
     if(I18N[LANG][k]) el.textContent = I18N[LANG][k];
   });
-  
+
   const pEl = document.getElementById("pwd");
   pEl.placeholder = I18N[LANG].placeholder;
-  
-  analyze(); // re-render localized strings
+
+  analyze();
 });
 
 /* ---------- Generator ---------- */
@@ -663,43 +801,43 @@ document.getElementById("genBtn").addEventListener("click", () => {
   const u = document.getElementById("optUpper").checked;
   const d = document.getElementById("optDigit").checked;
   const s = document.getElementById("optSymbol").checked;
-  
+
   let chars = "";
   if(l) chars += "abcdefghijklmnopqrstuvwxyz";
   if(u) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   if(d) chars += "0123456789";
   if(s) chars += "!@#$%^&*()_+~`|}{[]:;?><,./-=";
-  
+
   if(!chars) {
-    chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"; // fallback
+    chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     document.getElementById("optLower").checked = true;
     document.getElementById("optUpper").checked = true;
     document.getElementById("optDigit").checked = true;
   }
-  
+
   let pwd = "";
   const arr = new Uint32Array(len);
   crypto.getRandomValues(arr);
   for (let i = 0; i < len; i++) {
     pwd += chars[arr[i] % chars.length];
   }
-  
+
   const out = document.getElementById("genPwd");
   out.textContent = pwd;
   out.classList.remove("empty");
   out.classList.add("pulse");
   setTimeout(() => out.classList.remove("pulse"), 300);
-  
+
   document.getElementById("genCopy").style.display = "grid";
   document.getElementById("genCopy").classList.remove("copied");
   document.getElementById("genCopy").innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
-  
+
   const c = classesOf(pwd);
   const pool = poolSizeOf(c);
   const ent = calcEntropy(pwd.length, pool);
   let sc = 0;
   if(ent>25) sc=1; if(ent>40) sc=2; if(ent>60) sc=3; if(ent>80) sc=4; if(ent>100&&len>=16) sc=5;
-  
+
   document.getElementById("genMeta").style.display = "flex";
   document.getElementById("genBits").textContent = `${I18N[LANG].genBitsPrefix}: ${Math.round(ent)} bits`;
   document.getElementById("genScore").textContent = `${I18N[LANG].genScorePrefix}: ${sc}/5 (${I18N[LANG].verdicts[sc]})`;
@@ -720,10 +858,188 @@ document.getElementById("genCopy").addEventListener("click", (e) => {
   }
 });
 
-// Init strings
 document.querySelectorAll("[data-i18n]").forEach(el => {
   const k = el.getAttribute("data-i18n");
   if(I18N[LANG][k]) el.textContent = I18N[LANG][k];
+});
+
+/* ============================================================
+   MENU + PAGE NAVIGATION
+   ============================================================ */
+const menuBtn = document.getElementById("menuBtn");
+const menuDropdown = document.getElementById("menuDropdown");
+const menuHome = document.getElementById("menuHome");
+const menuActivity = document.getElementById("menuActivity");
+
+function closeMenu() { menuDropdown.classList.remove("open"); }
+
+menuBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  menuDropdown.classList.toggle("open");
+});
+document.addEventListener("click", (e) => {
+  if (!menuDropdown.contains(e.target) && e.target !== menuBtn) closeMenu();
+});
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  [menuHome, menuActivity].forEach(b => b.classList.remove("active"));
+  if (id === "page-main") menuHome.classList.add("active");
+  if (id === "page-activity-intro" || id === "page-quiz" || id === "page-results") menuActivity.classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+menuHome.addEventListener("click", () => { showPage("page-main"); closeMenu(); });
+menuActivity.addEventListener("click", () => { showPage("page-activity-intro"); closeMenu(); });
+document.getElementById("backHomeBtn").addEventListener("click", () => showPage("page-main"));
+
+/* ============================================================
+   FUNNY PASSWORD QUIZ — 10 questions
+   ============================================================ */
+const QUIZ = [
+  {
+    q: "ما هي أكثر كلمة مرور استخدامًا في العالم منذ سنوات؟ 🌍",
+    options: ["123456", "أحبك2024", "qwerty", "P@ssword1"],
+    correct: 0,
+    explain: "نعم، الملايين ما زالوا يثقون بـ 123456 لحماية حساباتهم… يا للشجاعة! 😅"
+  },
+  {
+    q: "كم يحتاج جهاز حديث لتخمين كلمة مرور مكوّنة من 4 أرقام فقط؟ ⏱️",
+    options: ["أقل من ثانية", "دقيقة واحدة", "ساعة كاملة", "يوم كامل"],
+    correct: 0,
+    explain: "أسرع من طلب توصيل الطعام! لو رقمك السري 4 أرقام بس، غيّره فورًا 🏃💨"
+  },
+  {
+    q: "أيّ مكان أضمن فعليًا لحفظ كلمات المرور؟ 🔐",
+    options: ["ورقة لاصقة على الشاشة", "ملف اسمه 'كلمات_السر.txt'", "مدير كلمات مرور موثوق", "حفظها بالذاكرة فقط ثم نسيانها"],
+    correct: 2,
+    explain: "مو الورقة اللي تشوفها الشركة كلها وقت الاجتماع! 📝😂"
+  },
+  {
+    q: "صديقك يستخدم اسم قطته + سنة ميلاده ككلمة مرور. رأيك؟ 🐱",
+    options: ["فكرة عبقرية لا تُخترق", "خطر! غالبًا اسم القطة منشور على إنستقرام", "آمنة 100٪ دائمًا", "أفضل من كلمة مرور عشوائية"],
+    correct: 1,
+    explain: "قطته 'مشمش' يعرفها كل متابعيه على إنستقرام… وهاكر واحد فطن كفاية 🐱📸"
+  },
+  {
+    q: "أي التالي أقوى فعليًا من ناحية صعوبة الكسر؟ 🧠",
+    options: ["P@ss1!", "الفيل الطائر يأكل الموز يوم الثلاثاء", "12345678", "Qwerty1"],
+    correct: 1,
+    explain: "الجمل الطويلة العشوائية (passphrase) أصعب على الكسر من الرموز القصيرة، وأسهل للحفظ! 🐘🍌"
+  },
+  {
+    q: "متى تحتاج فعليًا لتغيير كلمة مرورك؟ 🔄",
+    options: ["كل يوم احتياطًا", "عند الاشتباه بتسريبها فقط", "كل ساعة بالضبط", "لا داعي أبدًا مهما حصل"],
+    correct: 1,
+    explain: "التغيير المتكرر بدون سبب يخلي الناس تكتب كلمات أضعف وأسهل نسيانًا 🔁"
+  },
+  {
+    q: "أسوأ مكان لكتابة كلمة مرور حسابك البنكي؟ 🏦",
+    options: ["مدير كلمات مرور مشفر", "ملاحظة في الهاتف باسم 'كلمات السر'", "ذاكرتك فقط", "ورقة داخل درج مقفل في المنزل"],
+    correct: 1,
+    explain: "لو ضاع هاتفك أو انسرق… ودّعت فلوسك! 💸📱"
+  },
+  {
+    q: "هل \"Password123!\" تعتبر كلمة مرور قوية؟ 🤔",
+    options: ["نعم، قوية جدًا", "لا، لأنها من أشهر الأنماط المتوقعة", "قوية بسبب الرمز الخاص فقط", "قوية لأنها طويلة نسبيًا"],
+    correct: 1,
+    explain: "الهاكرز يجربونها ضمن أول 100 محاولة، مو بس بسبب الرمز! 🎯"
+  },
+  {
+    q: "كم رمز على الأقل يُنصح به لكلمة مرور قوية اليوم؟ 📏",
+    options: ["4 رموز", "6 رموز", "8 رموز", "12 رمز فأكثر"],
+    correct: 3,
+    explain: "12 حرف فأكثر يعني وقت كسر أطول بكثير مقارنة بالكلمات القصيرة 💪"
+  },
+  {
+    q: "اكتشفت أن كلمة مرورك تسربت في اختراق بيانات، ما أول خطوة؟ 🚨",
+    options: ["تجاهل الموضوع، أكيد ما راح يصير شي", "غيّرها فورًا في كل مكان تستخدمها", "احذف الحساب واختفِ في الغابة", "غيّر اسم المستخدم فقط وخلص"],
+    correct: 1,
+    explain: "الغابة حل أخير 🌲… تغييرها فورًا في كل مكان هو الأهم والأسرع 🔐"
+  }
+];
+
+let quizIdx = 0;
+let quizAnswers = new Array(QUIZ.length).fill(null);
+
+document.getElementById("startActivityBtn").addEventListener("click", () => {
+  quizIdx = 0;
+  quizAnswers = new Array(QUIZ.length).fill(null);
+  showPage("page-quiz");
+  renderQuizQuestion();
+});
+
+function renderQuizQuestion() {
+  const item = QUIZ[quizIdx];
+  document.getElementById("quizQ").textContent = `${quizIdx + 1}. ${item.q}`;
+  document.getElementById("quizCount").textContent = `${quizIdx + 1} / ${QUIZ.length}`;
+  document.getElementById("quizBarFill").style.width = `${((quizIdx + 1) / QUIZ.length) * 100}%`;
+
+  const optsWrap = document.getElementById("quizOptions");
+  optsWrap.innerHTML = "";
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.className = "quiz-opt" + (quizAnswers[quizIdx] === i ? " selected" : "");
+    btn.textContent = opt;
+    btn.addEventListener("click", () => {
+      quizAnswers[quizIdx] = i;
+      renderQuizQuestion();
+    });
+    optsWrap.appendChild(btn);
+  });
+
+  const nextBtn = document.getElementById("quizNextBtn");
+  nextBtn.disabled = quizAnswers[quizIdx] === null;
+  nextBtn.textContent = quizIdx === QUIZ.length - 1 ? "إنهاء وعرض النتيجة 🎉" : "التالي";
+}
+
+document.getElementById("quizNextBtn").addEventListener("click", () => {
+  if (quizAnswers[quizIdx] === null) return;
+  if (quizIdx < QUIZ.length - 1) {
+    quizIdx++;
+    renderQuizQuestion();
+  } else {
+    renderResults();
+    showPage("page-results");
+  }
+});
+
+function renderResults() {
+  let correctCount = 0;
+  const listEl = document.getElementById("resultsList");
+  listEl.innerHTML = "";
+
+  QUIZ.forEach((item, i) => {
+    const userIdx = quizAnswers[i];
+    const isCorrect = userIdx === item.correct;
+    if (isCorrect) correctCount++;
+
+    const row = document.createElement("div");
+    row.className = "result-row";
+    row.innerHTML = `
+      <div class="rq">${i + 1}. ${item.q}</div>
+      <div class="ra ${isCorrect ? 'right' : 'wrong'}">إجابتك: ${item.options[userIdx]} ${isCorrect ? '✅' : '❌'}</div>
+      ${!isCorrect ? `<div class="ra right">الإجابة الصحيحة: ${item.options[item.correct]}</div>` : ``}
+      <div class="rex">${item.explain}</div>
+    `;
+    listEl.appendChild(row);
+  });
+
+  document.getElementById("resultsScore").textContent = `${correctCount}/${QUIZ.length}`;
+  let msg = "أداء جيد!";
+  if (correctCount <= 3) msg = "يبدو أن كلمات مرورك بحاجة لإعادة نظر عاجلة 😅";
+  else if (correctCount <= 6) msg = "مو سيء، بس فيه مجال تتحسن 💪";
+  else if (correctCount <= 9) msg = "ممتاز! تعرف شي عن أمن كلمات المرور 🔥";
+  else msg = "مثالي! أنت خبير كلمات مرور رسمي 🏆";
+  document.getElementById("resultsLbl").textContent = msg;
+}
+
+document.getElementById("retryQuizBtn").addEventListener("click", () => {
+  quizIdx = 0;
+  quizAnswers = new Array(QUIZ.length).fill(null);
+  showPage("page-quiz");
+  renderQuizQuestion();
 });
   </script>
 </body>
