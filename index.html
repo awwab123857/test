@@ -366,10 +366,8 @@
           <h2><span class="dot" style="background:var(--accent-3)"></span><span data-i18n="metrics">المقاييس</span></h2>
 
           <div class="metrics">
-            <div class="metric"><div class="label" data-i18n="entropyLabel">الإنتروبيا</div><div class="value"><span id="entropyVal">0</span> <span style="font-size:12px;color:var(--text-2)">bits</span></div><div class="sub" id="entropyQuality">—</div></div>
             <div class="metric"><div class="label" data-i18n="lengthLabel">الطول</div><div class="value"><span id="lengthVal">0</span> <span style="font-size:12px;color:var(--text-2)" data-i18n="chars">حرف</span></div><div class="sub" id="lengthQuality">—</div></div>
             <div class="metric"><div class="label" data-i18n="uniquenessLabel">التفرّد</div><div class="value"><span id="uniqueVal">0</span><span style="font-size:12px;color:var(--text-2)">/<span id="uniqueTotal">0</span></span></div><div class="sub" data-i18n="uniqueDesc">أحرف فريدة</div></div>
-            <div class="metric"><div class="label" data-i18n="poolLabel">حجم المجمعة</div><div class="value"><span id="poolVal">0</span></div><div class="sub" data-i18n="poolDesc">رمز ممكن لكل موضع</div></div>
           </div>
 
           <h2 style="margin-top:22px"><span class="dot" style="background:var(--green)"></span><span data-i18n="crackTime">وقت الكسر المُقدّر</span></h2>
@@ -474,10 +472,10 @@ const I18N = {
     title: "مقياس قوة كلمات المرور", subtitle: "تحليل دقيق بـ 7 مقاييس احترافية",
     yourPwd: "كلمة مرورك", placeholder: "اكتب كلمة المرور هنا…", strengthLabel: "القوة",
     composition: "التركيبة", lower: "حروف صغيرة", upper: "حروف كبيرة", digit: "أرقام", symbol: "رموز",
-    patternsFound: "أنماط مكتشفة", metrics: "المقاييس", entropyLabel: "الإنتروبيا", lengthLabel: "الطول",
-    chars: "حرف", uniquenessLabel: "التفرّد", uniqueDesc: "أحرف فريدة", poolLabel: "حجم المجمعة",
-    poolDesc: "رمز ممكن لكل موضع", crackTime: "وقت الكسر المُقدّر", checklist: "قائمة التحقق",
-    note: "منصور الردادي - سعد التميمي - حامد المالكي - اواب فيره — لا يتم إرسال كلمة المرور لأي خادم. التقديرات مبنية على الإنتروبيا المعلوماتية ومعايير NIST SP 800-63B.",
+    patternsFound: "أنماط مكتشفة", metrics: "المقاييس", lengthLabel: "الطول",
+    chars: "حرف", uniquenessLabel: "التفرّد", uniqueDesc: "أحرف فريدة",
+    crackTime: "وقت الكسر المُقدّر", checklist: "قائمة التحقق",
+    note: "كل التحليل يتم محلياً في متصفحك — لا يتم إرسال كلمة المرور لأي خادم. التقديرات مبنية على الإنتروبيا المعلوماتية ومعايير NIST SP 800-63B.",
     empty: "—", emptyCrack: "أدخل كلمة مرور لعرض التقديرات", emptyCheck: "—",
     verdicts: ["ضعيفة جداً", "ضعيفة", "متوسطة", "قوية", "قوية جداً", "ممتازة"],
     enQualities: ["منخفضة", "مقبولة", "جيدة", "ممتازة"],
@@ -508,9 +506,9 @@ const I18N = {
     title: "Password Strength Analyzer", subtitle: "Accurate analysis with 7+ professional metrics",
     yourPwd: "Your password", placeholder: "Type a password here…", strengthLabel: "Strength",
     composition: "Composition", lower: "lowercase", upper: "uppercase", digit: "digits", symbol: "symbols",
-    patternsFound: "Patterns detected", metrics: "Metrics", entropyLabel: "Entropy", lengthLabel: "Length",
-    chars: "chars", uniquenessLabel: "Uniqueness", uniqueDesc: "unique chars", poolLabel: "Char pool",
-    poolDesc: "possible symbols per slot", crackTime: "Estimated crack time", checklist: "Checklist",
+    patternsFound: "Patterns detected", metrics: "Metrics", lengthLabel: "Length",
+    chars: "chars", uniquenessLabel: "Uniqueness", uniqueDesc: "unique chars",
+    crackTime: "Estimated crack time", checklist: "Checklist",
     note: "All analysis runs locally in your browser — nothing is sent anywhere. Estimates follow information-theoretic entropy and NIST SP 800-63B guidance.",
     empty: "—", emptyCrack: "Enter a password to see estimates", emptyCheck: "—",
     verdicts: ["Very weak", "Weak", "Reasonable", "Strong", "Very strong", "Excellent"],
@@ -672,17 +670,10 @@ function analyze() {
   document.querySelector('[data-set="symbol"]').className = "chip" + (c.symbol ? " active" : "");
   document.querySelector('[data-set="symbol"] [data-count]').textContent = c.symbol;
 
-  document.getElementById("entropyVal").textContent = Math.round(entropy);
   document.getElementById("lengthVal").textContent = len;
   document.getElementById("uniqueVal").textContent = uniqCount;
   document.getElementById("uniqueTotal").textContent = len;
-  document.getElementById("poolVal").textContent = pool;
 
-  let eq = 0;
-  if (entropy > 40) eq = 1;
-  if (entropy > 60) eq = 2;
-  if (entropy > 80) eq = 3;
-  document.getElementById("entropyQuality").textContent = len ? I18N[LANG].enQualities[eq] : "—";
   document.getElementById("lengthQuality").textContent = len ? (len >= 12 ? (len >= 16 ? I18N[LANG].enQualities[3] : I18N[LANG].enQualities[2]) : I18N[LANG].enQualities[0]) : "—";
 
   const pwEl = document.getElementById("patternsWrap");
